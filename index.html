@@ -335,7 +335,7 @@
                 <select id="type" onchange="triggerCalc()">
                     <option value="SUV">SUV</option>
                     <option value="Car">Sedan</option>
-                    <option value="Pickup">Pickup</option>
+                    <option value="Pickup">Pickup-oversize</option>
                     <option value="Motorcycle">Moto</option>
                 </select>
             </div>
@@ -423,7 +423,7 @@
             <div class="toggle-row">
                 <span class="primary" style="flex:1;">Страхування (1.5%)</span>
                 <label class="switch">
-                    <input type="checkbox" id="toggleIns" onchange="triggerCalc()">
+                    <input type="checkbox" id="toggleIns" onchange="triggerCalc()" checked>
                     <span class="slider"></span>
                 </label>
             </div>
@@ -449,7 +449,7 @@
                 <div class="line" id="dlrCanDocLine" style="display:none; font-weight:600; color: #f8fafc;"><span>Канадські документи</span><span id="dlrCanDocRes">$170</span></div>
 
                 <div class="line"><span>Трансфер (SWIFT)</span><span id="resSwift">$0</span></div>
-                <div class="line"><span>Логістика по Америці, та Морський фрахт</span><span id="resLandSea">$0</span></div>
+                <div class="line"><span>Логістика та фрахт</span><span id="resLandSea">$0</span></div>
                 <div class="line"><span id="complexLabel">Комплекс / Доставка</span><span id="resComplex">$0</span></div>
                 
                 <div class="line" id="lineEvSurcharge" style="display:none; font-weight:600; color: var(--em-red-light);"><span style="color:var(--em-red-light)">EV Surcharge</span><span id="resEvSurcharge" style="color:var(--em-red-light)">$0</span></div>
@@ -958,11 +958,21 @@
         }
         
         const dest = document.getElementById('destination');
+        const prevDest = dest.selectedIndex;
         dest.innerHTML = '';
-        let opt = document.createElement('option');
-        opt.value = 1200;
-        opt.text = "KLAIPEDA Зимна Вода Львів обл. ($1200)";
-        dest.appendChild(opt);
+        let ph = document.createElement('option');
+        ph.value = "";
+        ph.text = "Оберіть місто отримання";
+        ph.disabled = true;
+        ph.selected = true;
+        dest.appendChild(ph);
+        [{ value: 150, text: "KLAIPEDA ($150)" }, { value: 1200, text: "Зимна Вода (Львів обл.) ($1200)" }].forEach(d => {
+            let opt = document.createElement('option');
+            opt.value = d.value;
+            opt.text = d.text;
+            dest.appendChild(opt);
+        });
+        if (prevDest > 0 && prevDest < dest.options.length) dest.selectedIndex = prevDest;
 
         triggerCalc();
     }
@@ -1043,6 +1053,7 @@
         const t = document.getElementById('type').value;
         const destSelect = document.getElementById('destination');
         
+        if (!destSelect || !destSelect.value) return null;
         const isFirm = document.getElementById('toggleFirm').checked;
         const firmFee = isFirm ? 60 : 0;
         const isBos = document.getElementById('toggleBos').checked;
@@ -1064,6 +1075,7 @@
             else if (cleanName.includes('Львів')) timelineCity = "Львів";
             else if (cleanName.includes('Київ')) timelineCity = "Київ";
             else if (cleanName.includes('Івано-Франківськ')) timelineCity = "Ів-Франківськ";
+            else if (cleanName.includes('KLAIPEDA')) timelineCity = "";
             else timelineCity = cleanName.split(' ')[1] || cleanName;
         }
         
@@ -1179,9 +1191,9 @@
         }
         let firstRegUah = pfUah + 1500; 
         let firstRegUsd = firstRegUah / usdRateNBU;
-        let certUah = 5000;
+        let certUah = 8000;
         let certUsd = certUah / usdRateNBU;
-        let mvsUsd = 100;
+        let mvsUsd = 200;
         let mvsUah = mvsUsd * usdRateNBU;
 
         let dlrTotal = testBid + fee + sw + land + sea + cpx + cst + electricFee + firmFee + bosFee + canTax + canDoc + bidderFee + insuranceFee;
@@ -1200,6 +1212,16 @@
     }
 
     function calc() {
+        // Місто отримання обов'язкове: без нього розрахунок не показуємо
+        const destEl = document.getElementById('destination');
+        if (!destEl.value) {
+            destEl.style.borderColor = 'var(--em-red)';
+            document.getElementById('resTotal').innerText = 'Оберіть місто';
+            document.getElementById('timelineUI').style.display = 'none';
+            currentTotal = 0;
+            return;
+        }
+        destEl.style.borderColor = '';
         const bid = parseFloat(document.getElementById('bid').value) || 0;
         const m = runMath(bid);
         if (!m) return;
@@ -1235,7 +1257,7 @@
             document.getElementById('publicLines').style.display = 'none';
             document.getElementById('correctionBlock').style.display = 'block';
             
-            document.getElementById('complexLabel').innerText = m.destNameShort ? `Комплекс / Доставка (${m.destNameShort})` : `Комплекс / Доставка`;
+            document.getElementById('complexLabel').innerText = m.destNameShort ? m.destNameShort : `Комплекс / Доставка`;
             
             const t = document.getElementById('type').value;
             document.getElementById('customsTitle').innerHTML = (t === 'Pickup') ? `${baseCustomsText} <span style="color:var(--em-red-light); font-size:0.85em; font-weight:800; text-transform:lowercase;">(!орієнтовно)</span>` : baseCustomsText;
@@ -1316,6 +1338,10 @@
         
         document.getElementById('tlDest').innerText = m.timelineCity; 
         document.getElementById('flagUA').innerText = '🇺🇦';
+        // Якщо отримання в KLAIPEDA — останній етап (Україна) не показуємо
+        const showUaLeg = m.timelineCity !== "";
+        document.getElementById('euToUaLine').style.display = showUaLeg ? '' : 'none';
+        document.getElementById('tlDest').parentElement.style.display = showUaLeg ? '' : 'none';
         document.getElementById('flagStart').innerText = (m.loc.port === 'Toronto' || m.loc.port.includes('Alberta') || m.loc.port.includes('Halifax')) ? '🇨🇦' : '🇺🇸';
 
         const euToUaLine = document.getElementById('euToUaLine');
