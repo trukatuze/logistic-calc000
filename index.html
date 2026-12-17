@@ -335,7 +335,8 @@
                 <select id="type" onchange="triggerCalc()">
                     <option value="SUV">SUV</option>
                     <option value="Car">Sedan</option>
-                    <option value="Pickup">Pickup-oversize</option>
+                    <option value="PickupStd">Pickup</option>
+                    <option value="Pickup">Oversize</option>
                     <option value="Motorcycle">Moto</option>
                 </select>
             </div>
@@ -1085,7 +1086,7 @@
         const corrCpx = document.getElementById('corrCpx').value;
 
         let cpx = destSelect ? (parseFloat(destSelect.value) || 0) : 0;
-        if (t === 'Pickup' && cpx > 0) cpx += 100;
+        if ((t === 'Pickup' || t === 'PickupStd') && cpx > 0) cpx += 100;
         const origCpx = cpx;
         if (currentMode === 'dealer' && corrCpx !== "") cpx = parseFloat(corrCpx);
 
@@ -1105,6 +1106,8 @@
         const actualEuPort = "Klaipeda";
 
         let origLand = (loc[t] === "Call" || !loc[t]) ? (loc["Car"] || 0) : loc[t];
+        // Pickup: суша = тариф легкового + $100
+        if (t === 'PickupStd' && typeof loc["Car"] === 'number') origLand = loc["Car"] + 100;
         
         if (s.end === "Gdansk") {
             const staticRand = 100 + ((exactCity.length * 13 + origLand) % 51);
@@ -1115,6 +1118,8 @@
         if (currentMode === 'dealer' && corrLand !== "") land = parseFloat(corrLand);
 
         let origSea = (s[t] || s["Car"] || 0) + 70; // Тимчасова націнка +$70
+        // Pickup: море = як 2 легкових авто
+        if (t === 'PickupStd') origSea = origSea * 2;
         let sea = origSea;
         if (currentMode === 'dealer' && corrSea !== "") sea = parseFloat(corrSea);
         
@@ -1260,7 +1265,7 @@
             document.getElementById('complexLabel').innerText = m.destNameShort ? m.destNameShort : `Комплекс / Доставка`;
             
             const t = document.getElementById('type').value;
-            document.getElementById('customsTitle').innerHTML = (t === 'Pickup') ? `${baseCustomsText} <span style="color:var(--em-red-light); font-size:0.85em; font-weight:800; text-transform:lowercase;">(!орієнтовно)</span>` : baseCustomsText;
+            document.getElementById('customsTitle').innerHTML = (t === 'Pickup' || t === 'PickupStd') ? `${baseCustomsText} <span style="color:var(--em-red-light); font-size:0.85em; font-weight:800; text-transform:lowercase;">(!орієнтовно)</span>` : baseCustomsText;
 
             document.getElementById('resBid').innerText = f(bid);
             document.getElementById('resFee').innerText = f(m.fee);
@@ -1316,7 +1321,7 @@
             document.getElementById('pubDeliveryLabel').innerText = m.destNameShort ? `Повна вартість з доставкою (${m.destNameShort})` : `Повна вартість з доставкою`;
 
             const t = document.getElementById('type').value;
-            document.getElementById('pubCustomsLabel').innerHTML = (t === 'Pickup') ? `${baseCustomsText} <span style="color:var(--em-red-light); font-size:0.85em; font-weight:800; text-transform:lowercase;">(!орієнтовно)</span>` : baseCustomsText;
+            document.getElementById('pubCustomsLabel').innerHTML = (t === 'Pickup' || t === 'PickupStd') ? `${baseCustomsText} <span style="color:var(--em-red-light); font-size:0.85em; font-weight:800; text-transform:lowercase;">(!орієнтовно)</span>` : baseCustomsText;
 
             document.getElementById('taxRefundLine').style.display = 'none';
 
