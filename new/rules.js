@@ -1,4 +1,4 @@
-/* Правила перевезення, версія 0.3 від 30.12.2026 (експедитор: Atlantic Express).
+/* Правила перевезення, версія 0.4 від 30.12.2026 (експедитор: Atlantic Express).
    Найгірший результат перемагає: no > check > ok. Невідоме = check.
    Щоб змінити висновок, досить змінити status у відповідному рядку. */
 (function (root) {
@@ -7,7 +7,7 @@ const PAID_DOC = 'Авто зазвичай можна довезти за до�
 const hasBattery = (c) => c.fuel === 'electric' || c.fuel === 'hybrid';
 // Удар знизу, вода й пожежа вважаються підозрою на пошкодження батареї.
 const batteryRisk = (c) => ['battery', 'flood', 'fire'].includes(c.damage) || (c.damage === 'body' && c.battery === 'hit');
-const batteryUnclear = (c) => c.damage === 'unknown' || (c.damage === 'body' && c.battery === 'unclear') || has(c, 'heavy');
+const batteryUnclear = (c) => c.damage === 'unknown' || (c.damage === 'body' && c.battery === 'unclear') || has(c, 'heavy') || has(c, 'norun');
 const has = (c, flag) => c.flags.includes(flag);
 
 const RULES = [
@@ -29,11 +29,11 @@ const RULES = [
   { id: 'ev-intact', status: 'ok', when: (c) => hasBattery(c) && c.damage === 'none', text: 'Цілий електромобіль чи гібрид можна везти.' },
   // Стан
   { id: 'cond-unknown', status: 'check', when: (c) => c.damage === 'unknown' && !hasBattery(c), text: 'Стан авто невідомий. Перегляньте фото й опис лота до ставки.' },
-  { id: 'cond-flood', status: 'check', when: (c) => !hasBattery(c) && c.fuel && c.damage === 'flood', text: 'Частина морських ліній не приймає затоплені авто. Потрібна лінія, яка погодиться письмово.' },
-  { id: 'cond-fire', status: 'check', when: (c) => !hasBattery(c) && c.fuel && c.damage === 'fire', text: 'Згоріле авто можуть не прийняти на судно або визнати відходами.' },
+  { id: 'cond-flood', status: 'ok', when: (c) => !hasBattery(c) && c.fuel && c.damage === 'flood', text: 'Затоплене авто з бензиновим або дизельним двигуном можна везти.' },
+  { id: 'cond-fire', status: 'ok', when: (c) => !hasBattery(c) && c.fuel && c.damage === 'fire', text: 'Авто з бензиновим або дизельним двигуном після пожежі можна везти.' },
   { id: 'cond-heavy', status: 'check', when: (c) => has(c, 'heavy'), text: 'Сильно розбите авто в Литві можуть визнати небезпечними відходами й повернути за ваш рахунок.' },
   { id: 'cond-leak', status: 'check', when: (c) => has(c, 'leak'), text: 'Лінія не прийме авто, з якого тече рідина. Спершу витік треба усунути.' },
-  { id: 'cond-norun', status: 'check', when: (c) => has(c, 'norun'), text: 'Авто не заводиться. Потрібне завантаження технікою, можлива доплата на морі й на автовозі.' },
+  { id: 'cond-norun', status: 'ok', when: (c) => !hasBattery(c) && c.fuel && has(c, 'norun'), text: 'Авто, що не заводиться, можна везти.' },
   { id: 'cond-recall', status: 'check', when: (c) => has(c, 'recall'), text: 'Цю модель відкликали через ризик пожежі. Не всі експедитори її беруть.' },
   { id: 'cond-oversize', status: 'check', when: (c) => c.type === 'Pickup', text: 'Велике авто може не вміститися в спільний контейнер або на автовоз. Потрібні розміри й вага.' },
   // Місце
