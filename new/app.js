@@ -1,6 +1,6 @@
 'use strict';
 // Ім'я в Telegram без @, куди клієнти надсилають авто на перевірку. Порожньо = кнопки немає.
-const TELEGRAM = '';
+const TELEGRAM = 'trikatize';
 
 const $ = (id) => document.getElementById(id);
 
