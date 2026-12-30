@@ -59,3 +59,4 @@ dl div { display:flex; justify-content:space-between; align-items:baseline; gap:
 .two label:nth-child(odd):last-child { grid-column:1/-1; }
 h2:has(+ input) { margin-bottom:10px; }
 .bar.seen { visibility:hidden; }
+h3 { margin:18px 0 2px; font-size:16px; }

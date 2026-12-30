@@ -14,6 +14,7 @@ const OPTIONS = {
   type: [['Car', 'Легкове', 'седан, хетчбек'], ['SUV', 'SUV', 'кросовер'], ['PickupStd', 'Пікап', 'звичайний'], ['Pickup', 'Oversize', 'великий пікап, фургон'], ['Motorcycle', 'Мото', '']],
   fuel: [['petrol', 'Бензин', ''], ['diesel', 'Дизель', ''], ['hybrid', 'Гібрид', ''], ['electric', 'Електро', '']],
   damage: [['none', 'Немає', 'ціле авто'], ['body', 'Кузов', 'удар, подряпини'], ['flood', 'Вода', 'Water, Flood'], ['fire', 'Пожежа', 'Burn, Fire'], ['battery', 'Батарея або дно', 'Undercarriage'], ['unknown', 'Не знаю', '']],
+  battery: [['clear', 'Ні', 'дно й пороги цілі'], ['hit', 'Так', 'є сліди удару'], ['unclear', 'Не видно', 'не можу визначити']],
   destination: Object.entries(Price.DESTINATIONS).map(([id, d]) => [id, d.name, id === 'klaipeda' ? 'порт у Литві' : 'Львівська обл.'])
 };
 const FLAGS = [['norun', 'Не заводиться'], ['heavy', 'Сильно розбите'], ['leak', 'Тече рідина'], ['pending', 'Title pending: документ ще не надійшов'], ['lien', 'Lien: на авто висить борг'], ['novin', 'VIN відсутній або змінений'], ['rhd', 'Кермо праворуч'], ['recall', 'Це Hyundai Santa Fe 2019–2023, Santa Cruz 2022–2023 або Kia Carnival 2022–2023']];
@@ -70,7 +71,7 @@ function volumeProblem(fuel, type, v) {
 }
 
 function readCar() {
-  const car = { place: state.place, doc: chosen('doc'), type: chosen('type'), fuel: chosen('fuel'), damage: chosen('damage'), destination: chosen('destination'), year: +$('year').value, volume: number('volume'), bid: Math.floor(number('bid')), insurance: $('insurance').checked, firm: $('firm').checked, flags: [...document.querySelectorAll('#flags input:checked')].map((i) => i.value) };
+  const car = { place: state.place, doc: chosen('doc'), type: chosen('type'), fuel: chosen('fuel'), damage: chosen('damage'), battery: chosen('battery'), destination: chosen('destination'), year: +$('year').value, volume: number('volume'), bid: Math.floor(number('bid')), insurance: $('insurance').checked, firm: $('firm').checked, flags: [...document.querySelectorAll('#flags input:checked')].map((i) => i.value) };
   car.noTariff = !!(car.place && Price.landPrice(car.place.tariff, car.type || 'Car') === null);
   return car;
 }
@@ -83,6 +84,9 @@ function render() {
   const batteryCard = document.querySelector('input[name="damage"][value="battery"]');
   batteryCard.parentElement.hidden = !(fuelNow === 'electric' || fuelNow === 'hybrid');
   if (batteryCard.parentElement.hidden) batteryCard.checked = false;
+  const askBattery = !batteryCard.parentElement.hidden && chosen('damage') === 'body';
+  $('batteryBox').hidden = !askBattery;
+  if (!askBattery) document.querySelectorAll('input[name="battery"]').forEach((i) => { i.checked = false; });
   $('volumeLabel').textContent = fuelNow === 'electric' ? 'Батарея, кВт·год' : "Об'єм двигуна, см³";
   $('volume').placeholder = fuelNow === 'electric' ? '75' : '2000';
 
@@ -93,7 +97,7 @@ function render() {
   const closed = car.place && Price.CLOSED_STATES.includes(car.place.state);
   $('placeNote').textContent = !car.place ? '' : `Порт відправки: ${car.place.tariff.port}.` + (closed ? ' Це закритий аукціон, доплату враховано в ціні.' : '');
 
-  const missing = [[car.place, 'де стоїть авто'], [car.doc, 'документ'], [car.type, 'тип авто'], [car.fuel, 'пальне'], [car.year, 'рік випуску'], [car.volume && !problem, car.fuel === 'electric' ? 'ємність батареї' : "об'єм двигуна"], [car.damage, 'пошкодження'], [car.destination, 'місце отримання'], [car.bid > 0, 'ставку']].filter(([v]) => !v).map(([, t]) => t);
+  const missing = [[car.place, 'де стоїть авто'], [car.doc, 'документ'], [car.type, 'тип авто'], [car.fuel, 'пальне'], [car.year, 'рік випуску'], [car.volume && !problem, car.fuel === 'electric' ? 'ємність батареї' : "об'єм двигуна"], [car.damage, 'пошкодження'], [!askBattery || car.battery, 'стан батареї'], [car.destination, 'місце отримання'], [car.bid > 0, 'ставку']].filter(([v]) => !v).map(([, t]) => t);
   const verdict = Rules.check(car);
   car.docSurcharge = verdict.surcharge;
   // Попередження показуємо одразу, а "можна везти" лише коли відомо все.
@@ -101,7 +105,7 @@ function render() {
   const price = !missing.length && status !== 'no' ? Price.quote(car, seaRates, nbu, new Date().getFullYear()) : null;
 
   $('result').className = 'result ' + status;
-  $('verdict').textContent = status === 'wait' ? (missing.length === 9 ? 'Тут з’явиться відповідь і ціна' : 'Ще трохи даних') : VERDICT[status];
+  $('verdict').textContent = status === 'wait' ? (missing.length === 9 && !car.place ? 'Тут з’явиться відповідь і ціна' : 'Ще трохи даних') : VERDICT[status];
   const lines = status === 'wait' ? [] : verdict.reasons.map((r) => r.text);
   const reasons = [...new Set(lines)];
   if (missing.length && status !== 'no') reasons.push(`Для ${status === 'wait' ? 'відповіді' : 'ціни'} вкажіть: ${missing.join(', ')}.`);
@@ -133,7 +137,7 @@ function render() {
 }
 
 // ---------- Посилання з розрахунком ----------
-const FIELDS = ['doc', 'type', 'fuel', 'damage', 'destination'];
+const FIELDS = ['doc', 'type', 'fuel', 'damage', 'battery', 'destination'];
 function save(car) {
   const q = new URLSearchParams();
   if (car.place) q.set('place', car.place.key);
