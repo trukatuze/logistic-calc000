@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EM Shipping: чи доїде авто і за скільки</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><span class="brand"><b>EM</b> SHIPPING</span><span class="tag">Тестова версія</span></header>
+<main>
+<form id="form" autocomplete="off" novalidate>
+  <h1>Чи доїде це авто до вас і за скільки</h1>
+  <p class="lead">Відкрийте сторінку лота на аукціоні й перенесіть дані звідти.</p>
+
+  <section>
+    <h2><label for="place">1. Де стоїть авто</label></h2>
+    <p class="hint" id="placeHint">У лоті це поле Location або Branch. Можна писати українською.</p>
+    <div class="combo">
+      <input id="place" type="text" role="combobox" aria-expanded="false" aria-controls="placeList" aria-autocomplete="list" aria-describedby="placeHint" placeholder="Наприклад, Даллас або Dallas">
+      <button type="button" id="placeClear" aria-label="Очистити місто" hidden>×</button>
+      <ul id="placeList" role="listbox" aria-label="Знайдені майданчики" hidden></ul>
+    </div>
+    <p class="note" id="placeNote" role="status"></p>
+  </section>
+
+  <fieldset>
+    <legend>2. Який документ указано в лоті</legend>
+    <p class="hint">Copart: Title Code. IAA: Title/Sale Doc.</p>
+    <div class="cards two" data-name="doc"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Яке це авто</legend>
+    <div class="cards three" data-name="type"></div>
+    <div class="cards two" data-name="fuel"></div>
+    <div class="row">
+      <div><label for="year">Рік випуску</label><select id="year"><option value="">Оберіть</option></select></div>
+      <div><label for="volume" id="volumeLabel">Об'єм двигуна, см³</label><input id="volume" type="text" inputmode="decimal" placeholder="2000" aria-describedby="volumeError"></div>
+    </div>
+    <p class="error" id="volumeError" role="status"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. Що пошкоджено</legend>
+    <p class="hint">Дивіться Primary Damage, Secondary Damage і фото.</p>
+    <div class="cards two" data-name="damage"></div>
+    <details>
+      <summary>Чи є в описі щось із цього?</summary>
+      <div class="checks" id="flags"></div>
+    </details>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Де ви забираєте авто</legend>
+    <div class="cards two" data-name="destination"></div>
+  </fieldset>
+
+  <section>
+    <h2><label for="bid">6. Ваша ставка, $</label></h2>
+    <input id="bid" type="text" inputmode="numeric" placeholder="5000">
+    <div class="checks">
+      <label><input type="checkbox" id="insurance" checked><span>Страхування, 1,5% (від $100)</span></label>
+      <label><input type="checkbox" id="firm"><span>Купую на фірму</span></label>
+    </div>
+  </section>
+</form>
+
+<aside>
+  <section id="result" class="result wait" aria-live="polite">
+    <h2 id="verdict"></h2>
+    <ul id="reasons"></ul>
+    <div id="price" hidden>
+      <dl>
+        <div><dt id="shipLabel"></dt><dd id="shipped"></dd></div>
+        <div><dt>Митні платежі</dt><dd id="customs"></dd></div>
+        <div><dt>Облік і сертифікація в Україні</dt><dd id="registration"></dd></div>
+        <div class="sum"><dt>Усього</dt><dd id="total"></dd></div>
+      </dl>
+      <p class="fine" id="fine"></p>
+    </div>
+    <button type="button" id="share" hidden>Поділитися розрахунком</button>
+    <p class="fine" id="shareNote" role="status"></p>
+  </section>
+  <button type="button" id="restart" class="plain">Почати спочатку</button>
+</aside>
+</main>
+<a href="#result" id="bar" class="bar" hidden><span id="barText"></span><b id="barTotal"></b></a>
+
+<script src="data.js"></script>
+<script src="price.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
