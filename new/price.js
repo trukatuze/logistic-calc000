@@ -75,7 +75,7 @@ function quote(car, seaTable, nbu, thisYear) {
   const registration = (pension + 1500 + 8000) / nbu.usd + 200;
 
   // Округлюємо кожен рядок, щоб сума на екрані точно сходилася.
-  const [a, b, c] = [shipped, customs, registration].map((n) => Math.ceil(n - 1e-6));
+  const [a, b, c] = [shipped, customs, registration].map(Math.ceil);
   return { shipped: a, customs: b, registration: c, total: a + b + c };
 }
 
