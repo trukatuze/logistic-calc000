@@ -45,7 +45,7 @@ dl { margin:16px 0 0; padding-top:12px; border-top:1px solid #0b122055; display:
 dl div { display:flex; justify-content:space-between; align-items:baseline; gap:16px; } dt { min-width:0; } dd { margin:0; font-weight:700; white-space:nowrap; }
 .sum { font-size:18px; font-weight:800; } .sum dd { font-size:30px; line-height:1.2; font-weight:800; }
 .fine { margin:10px 0 0; font-size:14px; }
-#share { width:100%; min-height:52px; margin-top:16px; border:0; border-radius:12px; background:var(--ink); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.action { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; margin-top:16px; padding:8px 12px; text-align:center; text-decoration:none; border:0; border-radius:12px; background:var(--ink); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
 .plain { min-height:48px; border:0; background:none; color:#93c5fd; font:inherit; cursor:pointer; padding:0 4px; margin-top:8px; }
 .bar { position:fixed; z-index:4; left:0; right:0; bottom:0; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); color:var(--ink); font-weight:700; text-decoration:none; box-shadow:0 -8px 24px #0007; }
 .bar.ok { background:#86efac; } .bar.check { background:#fcd34d; } .bar.no { background:#fda4af; } .bar b { font-size:20px; white-space:nowrap; }
@@ -60,3 +60,4 @@ dl div { display:flex; justify-content:space-between; align-items:baseline; gap:
 h2:has(+ input) { margin-bottom:10px; }
 .bar.seen { visibility:hidden; }
 h3 { margin:18px 0 2px; font-size:16px; }
+#telegram + .action { margin-top:16px; } #telegram:not([hidden]) + .action { margin-top:8px; background:none; color:var(--ink); border:2px solid var(--ink); }

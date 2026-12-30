@@ -1,4 +1,7 @@
 'use strict';
+// Ім'я в Telegram без @, куди клієнти надсилають авто на перевірку. Порожньо = кнопки немає.
+const TELEGRAM = '';
+
 const $ = (id) => document.getElementById(id);
 
 const STATE_UA = {
@@ -126,7 +129,7 @@ function render() {
   }
   const done = !missing.length || status === 'no';
   $('share').hidden = !done;
-  $('share').textContent = status === 'check' ? 'Поділитися для перевірки' : 'Поділитися розрахунком';
+  $('share').textContent = status === 'check' && !TELEGRAM ? 'Поділитися для перевірки' : 'Поділитися розрахунком';
   $('shareNote').textContent = '';
   $('bar').hidden = status === 'wait';
   $('bar').className = `bar ${status}${state.resultSeen ? ' seen' : ''}`;
@@ -134,6 +137,10 @@ function render() {
   $('barTotal').textContent = price ? money(price.total) : '';
   state.summary = done ? summary(car, status, reasons, price) : '';
   save(car);
+  // Після save: посилання в повідомленні вже містить цей розрахунок.
+  const ask = done && status === 'check' && !!TELEGRAM;
+  $('telegram').hidden = !ask;
+  if (ask) $('telegram').href = `https://t.me/${TELEGRAM}?text=${encodeURIComponent('Перевірте, будь ласка, авто до ставки.\n' + state.summary + '\n' + location.href)}`;
 }
 
 // ---------- Посилання з розрахунком ----------
