@@ -14,7 +14,7 @@ const OPTIONS = {
   type: [['Car', 'Легкове', 'седан, хетчбек'], ['SUV', 'SUV', 'кросовер'], ['PickupStd', 'Пікап', 'звичайний'], ['Pickup', 'Oversize', 'великий пікап, фургон'], ['Motorcycle', 'Мото', '']],
   fuel: [['petrol', 'Бензин', ''], ['diesel', 'Дизель', ''], ['hybrid', 'Гібрид', ''], ['electric', 'Електро', '']],
   damage: [['none', 'Немає', 'ціле авто'], ['body', 'Кузов', 'удар, подряпини'], ['flood', 'Вода', 'Water, Flood'], ['fire', 'Пожежа', 'Burn, Fire'], ['battery', 'Батарея або дно', 'Undercarriage'], ['unknown', 'Не знаю', '']],
-  battery: [['clear', 'Ні', 'дно й пороги цілі'], ['hit', 'Так', 'є сліди удару'], ['unclear', 'Не видно', 'не можу визначити']],
+  battery: [['clear', 'Ні', 'ці місця цілі'], ['hit', 'Так', 'є сліди удару'], ['unclear', 'Не видно', 'не можу визначити']],
   destination: Object.entries(Price.DESTINATIONS).map(([id, d]) => [id, d.name, id === 'klaipeda' ? 'порт у Литві' : 'Львівська обл.'])
 };
 const FLAGS = [['norun', 'Не заводиться'], ['heavy', 'Сильно розбите'], ['leak', 'Тече рідина'], ['pending', 'Title pending: документ ще не надійшов'], ['lien', 'Lien: на авто висить борг'], ['novin', 'VIN відсутній або змінений'], ['rhd', 'Кермо праворуч'], ['recall', 'Це Hyundai Santa Fe 2019–2023, Santa Cruz 2022–2023 або Kia Carnival 2022–2023']];
